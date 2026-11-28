@@ -46,7 +46,7 @@ se configura sozinho na primeira abertura ("plug and play").
   `$PREFIX/bin/nergence-setup` e um bloco no `~/.bashrc` (assets em
   `app/src/main/assets/`). O script instala `proot-distro` e `pulseaudio`, instala
   `debian:stable-slim` (rootfs vem do Docker Hub, via proot-distro 5, em Python) e
-  configura o Debian. Marca de conclusão: `~/.nergence/setup-done`. Depois, toda sessão
+  configura o Debian (locale en_US.UTF-8, alsa-utils, openssh-client, fastfetch). Marca de conclusão: `~/.nergence/setup-done`. Depois, toda sessão
   abre o Debian (`proot-distro login debian --shared-tmp`); `~/.nergence/no-autologin`
   desliga. O progresso aparece no próprio terminal, não numa tela separada.
 - Áudio (feito, vistoriado em 28/11/2026): o `.bashrc` sobe o PulseAudio do Termux com TCP só em
