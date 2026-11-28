@@ -221,6 +221,16 @@ final class TermuxInstaller {
                     // Recreate env file since termux prefix was wiped earlier
                     TermuxShellEnvironment.writeEnvironmentToFile(activity);
 
+                    // Nergence: start with an empty welcome message. The bootstrap motd
+                    // points to Termux pages and a donation link; ~/.hushlogin hides it.
+                    // Created once, here, so the user can delete it to get the motd back.
+                    try {
+                        TermuxConstants.TERMUX_HOME_DIR.mkdirs();
+                        new File(TermuxConstants.TERMUX_HOME_DIR, ".hushlogin").createNewFile();
+                    } catch (Exception e) {
+                        Logger.logStackTraceWithMessage(LOG_TAG, "Failed to create .hushlogin", e);
+                    }
+
                     activity.runOnUiThread(whenDone);
 
                 } catch (final Exception e) {

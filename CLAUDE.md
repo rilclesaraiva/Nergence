@@ -169,6 +169,5 @@ se configura sozinho na primeira abertura ("plug and play").
   (2) integrar o Termux:X11; (3) tela de instalação do PRoot Debian na primeira
   abertura, com progresso; (4) áudio do PRoot para o aparelho.
 - Problemas conhecidos: branding "Termux" restante em `termux-shared` (constantes) e em
-  outros idiomas. A mensagem de boas-vindas (motd, vem do bootstrap) ainda cita
-  termux.dev e o link de doação do Termux; precisa ser trocada pelo app (regra: o app
-  nunca cita doação).
+  outros idiomas. Instalações já feitas com o build 1 ainda mostram a mensagem de
+  boas-vindas do Termux (o `.hushlogin` só é criado em instalação nova do bootstrap).
