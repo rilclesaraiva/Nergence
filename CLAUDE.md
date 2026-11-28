@@ -163,9 +163,12 @@ se configura sozinho na primeira abertura ("plug and play").
   custo alto (builds de ~3 h por arquitetura e um repo apt só nosso).
 
 ## Contexto atual
-- Foco: estrutura criada e importada; garantir o CI verde com assinatura e R8.
+- Foco: build 1 (v0.1.0-build1, CI verde, assinado, R8) vistoriado em aparelho real em
+  28/11/2026: abre, o bootstrap instala e a segunda etapa termina sem erro.
 - Próximas fases, em ordem: (1) tela Sobre e aviso de atualização (seção 9);
   (2) integrar o Termux:X11; (3) tela de instalação do PRoot Debian na primeira
   abertura, com progresso; (4) áudio do PRoot para o aparelho.
-- Problemas conhecidos: nenhum build rodou ainda. Branding "Termux" restante em
-  `termux-shared` (constantes) e em outros idiomas ainda não foi trocado.
+- Problemas conhecidos: branding "Termux" restante em `termux-shared` (constantes) e em
+  outros idiomas. A mensagem de boas-vindas (motd, vem do bootstrap) ainda cita
+  termux.dev e o link de doação do Termux; precisa ser trocada pelo app (regra: o app
+  nunca cita doação).
