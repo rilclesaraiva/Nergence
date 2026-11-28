@@ -68,12 +68,19 @@ if [ "$applied" -eq 0 ]; then
     say "Setting up your environment. This happens only once."
     say "It needs internet and can take several minutes. Please keep Termux open."
 
+    # Never ask questions: when piped from curl there is no one to answer, and a
+    # config-file prompt from dpkg would stop the upgrade. Keep the current files.
+    APT_OPTS=(-y -o Dpkg::Options::=--force-confold -o Dpkg::Options::=--force-confdef)
+
     say "1/4 Updating Termux packages"
-    retry pkg update -y || fail "Could not update the package lists. Check your internet."
-    retry pkg upgrade -y || fail "Could not upgrade packages."
+    # Finish a package left half-configured by an interrupted earlier run.
+    dpkg --configure -a --force-confold </dev/null >/dev/null 2>&1 || true
+    retry pkg update -y </dev/null || fail "Could not update the package lists. Check your internet."
+    retry apt-get "${APT_OPTS[@]}" full-upgrade </dev/null || fail "Could not upgrade packages."
 
     say "2/4 Installing proot-distro and the audio server"
-    retry pkg install -y proot-distro pulseaudio || fail "Could not install proot-distro."
+    retry apt-get "${APT_OPTS[@]}" install proot-distro pulseaudio </dev/null \
+        || fail "Could not install proot-distro."
 
     say "3/4 Installing Debian"
     if proot-distro list --quiet 2>/dev/null | grep -qx debian; then
@@ -144,6 +151,6 @@ if [ -n "${NERGENCE_SKIP_SETUP:-}" ]; then
     exit 0
 fi
 
-"$BIN/nergence-setup" || exit 1
+"$BIN/nergence-setup" </dev/null || exit 1
 echo
 echo "[Nergence] All set. Open a new Termux session (or run: exec bash) to enter Debian."
