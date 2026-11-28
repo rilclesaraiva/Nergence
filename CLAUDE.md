@@ -10,7 +10,7 @@ se configura sozinho na primeira abertura ("plug and play").
 - Tipo: público · Público-alvo: global (README e CHANGELOG em inglês)
 - Nome nos arquivos: `nergence` (ex: nergence_v0.1.0.apk; título da Release: "Nergence v0.1.0")
 - Base: código do [termux-app](https://github.com/termux/termux-app) (GPLv3), importado
-  em 28/11/2026. Termux:X11 (GPLv3) entra numa fase seguinte.
+  em 28/11/2026. Termux:X11 (GPLv3) está planejado, mas pausado (ver *Contexto atual*).
 
 ## Mantenedor
 - Nome: rilclesaraiva · Contato: saraivarilcle@gmail.com
@@ -174,8 +174,10 @@ se configura sozinho na primeira abertura ("plug and play").
   28/11/2026: abre, o bootstrap instala e a segunda etapa termina sem erro.
 - **Tela Sobre e aviso de atualização: PAUSADOS por ordem do mantenedor (28/11/2026)
   até segunda ordem.** Não implementar nem propor.
-- Fases: (3) instalador do Debian e (4) áudio escritos, aguardam vistoria em aparelho;
-  (2) integrar o Termux:X11 é a próxima.
+- **Integração do Termux:X11: PAUSADA por ordem do mantenedor (28/11/2026) até
+  segunda ordem.** Não implementar nem propor.
+- Fases: (3) instalador do Debian e (4) áudio escritos, aguardam vistoria em aparelho.
+  Nenhuma fase nova está liberada além da correção do que a vistoria apontar.
 - Problemas conhecidos: branding "Termux" restante em `termux-shared` (constantes) e em
   outros idiomas. Instalações já feitas com o build 1 ainda mostram a mensagem de
   boas-vindas do Termux (o `.hushlogin` só é criado em instalação nova do bootstrap).
