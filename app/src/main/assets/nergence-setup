@@ -45,7 +45,8 @@ retry proot-distro login debian -- /bin/bash -c '
     apt-get update &&
     apt-get install -y --no-install-recommends \
         ca-certificates curl wget git nano less sudo procps locales \
-        pulseaudio-utils libpulse0 alsa-utils openssh-client fastfetch &&
+        pulseaudio-utils libpulse0 alsa-utils openssh-client fastfetch \
+        tmux zip unzip iproute2 dnsutils python3 &&
     sed -i "s/^# *en_US.UTF-8 UTF-8/en_US.UTF-8 UTF-8/" /etc/locale.gen &&
     locale-gen
 ' || fail "Could not configure Debian."

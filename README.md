@@ -38,7 +38,7 @@ read every line. Found something careless? Please [open an issue](../../issues).
 
 ## Installation
 
-Download the APK from the [Releases](../../releases) page. There is no Play Store build.
+Download the APK from the [Releases](../../releases) page. There is no Play Store build. Only 64-bit ARM devices (arm64-v8a) are supported.
 
 Nergence keeps Termux's package name (`com.termux`) so the official packages keep working. Because of that, **it cannot be installed next to the official Termux**: uninstall Termux first (back up your data).
 

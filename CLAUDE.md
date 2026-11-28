@@ -46,7 +46,7 @@ se configura sozinho na primeira abertura ("plug and play").
   `$PREFIX/bin/nergence-setup` e um bloco no `~/.bashrc` (assets em
   `app/src/main/assets/`). O script instala `proot-distro` e `pulseaudio`, instala
   `debian:stable-slim` (rootfs vem do Docker Hub, via proot-distro 5, em Python) e
-  configura o Debian (locale en_US.UTF-8, alsa-utils, openssh-client, fastfetch). Marca de conclusão: `~/.nergence/setup-done`. Depois, toda sessão
+  configura o Debian (locale en_US.UTF-8, alsa-utils, openssh-client, fastfetch, tmux, zip, unzip, iproute2, dnsutils, python3). Marca de conclusão: `~/.nergence/setup-done`. Depois, toda sessão
   abre o Debian (`proot-distro login debian --shared-tmp`); `~/.nergence/no-autologin`
   desliga. O progresso aparece no próprio terminal, não numa tela separada.
 - Áudio (feito, vistoriado em 28/11/2026): o `.bashrc` sobe o PulseAudio do Termux com TCP só em
@@ -162,6 +162,9 @@ se configura sozinho na primeira abertura ("plug and play").
 - `sharedUserId` herdado do Termux (28/11/2026): plugins oficiais assinados por outra
   chave não instalam junto. Plugins precisariam ser recompilados e assinados aqui.
   Não dá para mudar depois de publicado: decidir antes da primeira Release.
+- Só arm64-v8a (28/11/2026): o APK embute um bootstrap por arquitetura, e o universal
+  passava de 119 MB. Sem suporte a ARM 32 bits nem x86. `ndk.abiFilters` não convive
+  com ABI splits (desligados por padrão).
 - `shrinkResources false` e um APK universal único (28/11/2026): herdado do Termux
   (build reproduzível) e necessário para o CI achar exatamente um APK.
 

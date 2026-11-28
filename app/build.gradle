@@ -64,6 +64,12 @@ android {
         manifestPlaceholders.TERMUX_TASKER_APP_NAME = "Termux:Tasker"
         manifestPlaceholders.TERMUX_WIDGET_APP_NAME = "Termux:Widget"
 
+        // Nergence: arm64 only. The APK embeds one bootstrap per ABI, so this keeps it small.
+        // Conflicts with ABI splits, which are off by default (see TERMUX_SPLIT_APKS_*).
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+
         externalNativeBuild {
             ndkBuild {
                 cFlags "-std=c11", "-Wall", "-Wextra", "-Werror", "-Os", "-fno-stack-protector", "-Wl,--gc-sections"
