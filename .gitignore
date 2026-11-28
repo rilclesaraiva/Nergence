@@ -1,11 +1,12 @@
-
-# Nergence: signing material and CI scratch files (never commit)
-*.p12
-*.jks
-*.keystore
-*-github-secrets.txt
-.env
+# Local and CI scratch files
 build.log
 comment.md
 notes.md
 out/
+.env
+*.apk
+*.p12
+*.jks
+*.keystore
+*-github-secrets.txt
+.DS_Store

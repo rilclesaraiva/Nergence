@@ -2,17 +2,9 @@
 
 ## [Unreleased]
 ### Added
-- Project structure: code base imported from Termux (GPLv3), single version source
-  (`APP_VERSION` in `gradle.properties`), release signing from CI secrets, R8 without
-  obfuscation, GitHub Actions workflow that builds, tests and publishes.
-- First-launch setup: installs `proot-distro` and PulseAudio, installs Debian (`debian:stable-slim`) in PRoot, installs base tools in it, and makes new sessions open Debian directly.
-- Debian comes with `en_US.UTF-8` as locale, plus `alsa-utils`, `openssh-client`, `fastfetch`, `tmux`, `zip`, `unzip`, `iproute2`, `dnsutils` and `python3`.
-- Updating the APK over an existing install now applies new setup steps (versioned setup), without clearing data.
+- `install.sh`: one command for the official Termux. It installs `proot-distro` and PulseAudio, installs Debian (`debian:stable-slim`) in PRoot, sets `en_US.UTF-8` and installs common tools, and makes new Termux sessions open Debian directly.
 - Audio from Debian to the device through a local PulseAudio server.
-- Original launcher icon (adaptive, with monochrome layer) and TV banner.
-- README, privacy policy, terms and licenses pages.
-### Changed
-- The APK now contains only the arm64-v8a build (about a quarter of the size). 32-bit ARM and x86 devices are not supported.
-- Welcome message is empty on a fresh install (creates `~/.hushlogin`); it no longer shows Termux links.
-- App name is now "Nergence" (package stays `com.termux`).
-- Debug builds no longer use the upstream test keystore.
+- Versioned setup: running the installer again applies only the steps still missing, keeping your files.
+- README, privacy policy, terms and licenses pages. CI that checks the script with ShellCheck and tests the install in a fake Termux prefix.
+### Removed
+- The experimental Android app (a Termux fork). Nergence now runs on the official Termux. The code stays in the Git history.

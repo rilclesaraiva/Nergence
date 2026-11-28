@@ -1,19 +1,33 @@
 # Nergence
 
-Termux and an X11 desktop in one Android app, with a Debian that installs and sets itself up on first launch.
+One command turns [Termux](https://termux.dev) into a ready-to-use Debian with audio, on Android without root.
 
-> **Status: early development.** The Debian installer and the audio bridge are written but still being tested on real devices. X11 is planned, not done.
+> **Status: early development.** Tested on one arm64 device so far.
 
-## Features
+## Install
 
-- Terminal and package environment from Termux (official bootstrap and repositories).
-- First launch installs and configures a Debian inside PRoot automatically (internet required), and new sessions open Debian directly. To open plain Termux instead, run `touch ~/.nergence/no-autologin`.
-- Planned: Termux:X11 integrated in the same app.
-- Audio from inside Debian plays on the device through a local PulseAudio server (for example `paplay file.wav`).
+1. Install Termux from [F-Droid](https://f-droid.org/packages/com.termux/) or its [GitHub releases](https://github.com/termux/termux-app/releases) (not the Play Store version).
+2. In Termux, run:
 
-## Privacy and permissions
+```sh
+curl -fsSL https://raw.githubusercontent.com/rilclesaraiva/Nergence/main/install.sh | bash
+```
 
-The app declares the same permissions as Termux (storage, network, foreground service, boot, and others used by its terminal features). It has no analytics, ads or tracking SDKs. Details in the [privacy policy](https://rilclesaraiva.github.io/Nergence/privacy).
+It needs internet and takes several minutes. When it ends, open a new Termux session (or run `exec bash`) and you are inside Debian.
+
+Run the same command again to update. Your files are kept.
+
+## What you get
+
+- A Debian (stable) installed with [proot-distro](https://github.com/termux/proot-distro), with `en_US.UTF-8` and common tools: `git`, `curl`, `wget`, `nano`, `sudo`, `tmux`, `python3`, `zip`, `unzip`, `ssh`, `fastfetch`, `ip`, `dig` and more.
+- Audio from inside Debian on the device, through a local PulseAudio server (for example `paplay file.wav`).
+- New Termux sessions open Debian directly. To open plain Termux instead: `touch ~/.nergence/no-autologin`. To turn it off for good, delete the `nergence` block from `~/.bashrc`.
+
+Requires Termux with the official packages. Other architectures than arm64 should work through proot-distro but are untested.
+
+## Privacy
+
+Nergence has no analytics, ads or tracking. The installer downloads packages from the Termux repositories and the Debian image from Docker Hub. Details in the [privacy policy](https://rilclesaraiva.github.io/Nergence/privacy).
 
 ## 🤖 Built with AI ("vibe coding")
 
@@ -36,15 +50,9 @@ We take care that it doesn't turn into AI slop:
 If AI-assisted code is a concern for you, now you know, and you are welcome to
 read every line. Found something careless? Please [open an issue](../../issues).
 
-## Installation
-
-Download the APK from the [Releases](../../releases) page. There is no Play Store build. Only 64-bit ARM devices (arm64-v8a) are supported.
-
-Nergence keeps Termux's package name (`com.termux`) so the official packages keep working. Because of that, **it cannot be installed next to the official Termux**: uninstall Termux first (back up your data).
-
 ## License
 
-[GPL-3.0](LICENSE). Based on Termux, see [NOTICE.md](NOTICE.md).
+[GPL-3.0](LICENSE). See [NOTICE.md](NOTICE.md).
 
 ## Legal
 

@@ -1,6 +1,0 @@
-# >>> nergence >>>
-# Added by Nergence. Delete this block to turn it off.
-if [ -t 1 ] && command -v nergence-session >/dev/null 2>&1; then
-    nergence-session
-fi
-# <<< nergence <<<

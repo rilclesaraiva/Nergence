@@ -2,11 +2,12 @@
 
 Nergence is free software under the GNU General Public License v3.0 (see `LICENSE`).
 
-It is based on **Termux** ([termux/termux-app](https://github.com/termux/termux-app)),
-copyright the Termux contributors, GPLv3. The original copyright notices are kept in
-the source files. The Termux name and logo belong to their owners; Nergence is an
-independent project, not affiliated with or endorsed by the Termux project.
+Nergence is a script that runs inside the official [Termux](https://termux.dev) app and
+installs other software on your device (proot-distro, PulseAudio, Debian). It does not
+include their code. Each of those projects keeps its own license; see
+`docs/licenses.md`. Nergence is an independent project, not affiliated with or endorsed
+by Termux, Debian or the other projects.
 
-The app bundles the official Termux bootstrap archives, downloaded at build time from
-[termux-packages releases](https://github.com/termux/termux-packages/releases) with a
-checksum check. Those packages keep their own licenses.
+Until 2026-11-28 this repository also held an experimental Android app based on the
+Termux source code (GPLv3). That code is no longer part of the project and remains only
+in the Git history.
