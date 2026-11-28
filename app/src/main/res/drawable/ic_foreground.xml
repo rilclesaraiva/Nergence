@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nergence launcher icon: an "N" made of two bars and a diagonal. Original artwork. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#4DD0E1"
+        android:pathData="M34,32H42V76H34Z" />
+    <path
+        android:fillColor="#4DD0E1"
+        android:pathData="M66,32H74V76H66Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,32H43L74,76H65Z" />
+</vector>

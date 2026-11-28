@@ -1,0 +1,11 @@
+
+# Nergence: signing material and CI scratch files (never commit)
+*.p12
+*.jks
+*.keystore
+*-github-secrets.txt
+.env
+build.log
+comment.md
+notes.md
+out/
