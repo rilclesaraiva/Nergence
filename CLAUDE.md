@@ -42,14 +42,14 @@ se configura sozinho na primeira abertura ("plug and play").
 - O app é o Termux: `app` (atividade, serviços), `termux-shared` (base comum),
   `terminal-emulator` e `terminal-view`. O bootstrap oficial do Termux é baixado
   no build por `downloadBootstraps` (com checksum) e vem dentro do APK.
-- Primeira abertura (feito, ainda sem vistoria): `TermuxInstaller` grava
+- Primeira abertura (feito, vistoriado em 28/11/2026): `TermuxInstaller` grava
   `$PREFIX/bin/nergence-setup` e um bloco no `~/.bashrc` (assets em
   `app/src/main/assets/`). O script instala `proot-distro` e `pulseaudio`, instala
   `debian:stable-slim` (rootfs vem do Docker Hub, via proot-distro 5, em Python) e
   configura o Debian. Marca de conclusão: `~/.nergence/setup-done`. Depois, toda sessão
   abre o Debian (`proot-distro login debian --shared-tmp`); `~/.nergence/no-autologin`
   desliga. O progresso aparece no próprio terminal, não numa tela separada.
-- Áudio (feito, sem vistoria): o `.bashrc` sobe o PulseAudio do Termux com TCP só em
+- Áudio (feito, falta vistoriar): o `.bashrc` sobe o PulseAudio do Termux com TCP só em
   127.0.0.1; o proot-distro já exporta `PULSE_SERVER=127.0.0.1` para o Debian.
 - X11: ainda não existe.
 
@@ -176,7 +176,9 @@ se configura sozinho na primeira abertura ("plug and play").
   até segunda ordem.** Não implementar nem propor.
 - **Integração do Termux:X11: PAUSADA por ordem do mantenedor (28/11/2026) até
   segunda ordem.** Não implementar nem propor.
-- Fases: (3) instalador do Debian e (4) áudio escritos, aguardam vistoria em aparelho.
+- Vistoria em aparelho real (28/11/2026): o instalador do Debian (etapa 3) funciona;
+  `debian:stable-slim` resolveu para Debian 13 (trixie) aarch64, fastfetch roda dentro.
+  O áudio (etapa 4) ainda não foi confirmado em aparelho.
   Nenhuma fase nova está liberada além da correção do que a vistoria apontar.
 - Problemas conhecidos: branding "Termux" restante em `termux-shared` (constantes) e em
   outros idiomas. Instalações já feitas com o build 1 ainda mostram a mensagem de
