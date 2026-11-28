@@ -1,0 +1,54 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Nergence first-launch setup: installs a Debian in PRoot and configures it.
+# Safe to run again: every step checks what is already done.
+# Started automatically from ~/.bashrc until ~/.nergence/setup-done exists.
+
+STATE="$HOME/.nergence"
+mkdir -p "$STATE"
+
+say()  { printf '\n\033[1;36m[Nergence]\033[0m %s\n' "$*"; }
+fail() { printf '\n\033[1;31m[Nergence]\033[0m %s\n' "$*"; \
+         printf 'Open a new session to try again.\n'; exit 1; }
+
+# Runs a command up to 3 times (network hiccups, registry rate limits).
+retry() {
+    local n=1
+    until "$@"; do
+        [ "$n" -ge 3 ] && return 1
+        n=$((n + 1))
+        say "Failed. Trying again in 10 seconds (attempt $n of 3)..."
+        sleep 10
+    done
+}
+
+say "Setting up your environment. This happens only on the first launch."
+say "It needs internet and can take several minutes. Please keep the app open."
+
+say "1/4 Updating Termux packages"
+retry pkg update -y || fail "Could not update the package lists. Check your internet."
+retry pkg upgrade -y || fail "Could not upgrade packages."
+
+say "2/4 Installing proot-distro and the audio server"
+retry pkg install -y proot-distro pulseaudio || fail "Could not install proot-distro."
+
+say "3/4 Installing Debian"
+if proot-distro list --quiet 2>/dev/null | grep -qx debian; then
+    say "Debian is already installed."
+else
+    retry proot-distro install --name debian debian:stable-slim \
+        || fail "Could not install Debian."
+fi
+
+say "4/4 Configuring Debian"
+retry proot-distro login debian -- /bin/bash -c '
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update &&
+    apt-get install -y --no-install-recommends \
+        ca-certificates curl wget git nano less sudo procps locales \
+        pulseaudio-utils libpulse0
+' || fail "Could not configure Debian."
+
+touch "$STATE/setup-done"
+say "Done! New sessions open Debian directly."
+say "Audio: play a file inside Debian with 'paplay file.wav'."
+say "To open plain Termux instead: touch ~/.nergence/no-autologin"

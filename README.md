@@ -2,14 +2,14 @@
 
 Termux and an X11 desktop in one Android app, with a Debian that installs and sets itself up on first launch.
 
-> **Status: early development.** The app currently builds as a renamed Termux base. The Debian installer, X11 and audio bridge are planned, not done.
+> **Status: early development.** The Debian installer and the audio bridge are written but still being tested on real devices. X11 is planned, not done.
 
 ## Features
 
 - Terminal and package environment from Termux (official bootstrap and repositories).
-- Planned: first-launch screen that installs and configures a Debian inside PRoot automatically.
+- First launch installs and configures a Debian inside PRoot automatically (internet required), and new sessions open Debian directly. To open plain Termux instead, run `touch ~/.nergence/no-autologin`.
 - Planned: Termux:X11 integrated in the same app.
-- Planned: audio from inside PRoot played on the device.
+- Audio from inside Debian plays on the device through a local PulseAudio server (for example `paplay file.wav`).
 
 ## Privacy and permissions
 

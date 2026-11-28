@@ -231,6 +231,8 @@ final class TermuxInstaller {
                         Logger.logStackTraceWithMessage(LOG_TAG, "Failed to create .hushlogin", e);
                     }
 
+                    installNergenceSetup(activity);
+
                     activity.runOnUiThread(whenDone);
 
                 } catch (final Exception e) {
@@ -247,6 +249,45 @@ final class TermuxInstaller {
                 }
             }
         }.start();
+    }
+
+    /**
+     * Nergence: installs the first-launch setup script into $PREFIX/bin and hooks it into
+     * ~/.bashrc, so the first session installs and configures Debian in PRoot.
+     * Failures are only logged: the terminal still works without the setup.
+     */
+    private static void installNergenceSetup(Context context) {
+        try {
+            File script = new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "nergence-setup");
+            writeAsset(context, "nergence-setup", script, false);
+            Os.chmod(script.getAbsolutePath(), 0700);
+
+            File bashrc = new File(TermuxConstants.TERMUX_HOME_DIR, ".bashrc");
+            if (!bashrc.exists() || !fileContains(bashrc, "# >>> nergence >>>")) {
+                writeAsset(context, "nergence-bashrc", bashrc, true);
+            }
+        } catch (Exception e) {
+            Logger.logStackTraceWithMessage(LOG_TAG, "Failed to install the Nergence setup", e);
+        }
+    }
+
+    private static boolean fileContains(File file, String text) throws Exception {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file);
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            return out.toString("UTF-8").contains(text);
+        }
+    }
+
+    private static void writeAsset(Context context, String assetName, File target, boolean append) throws Exception {
+        try (java.io.InputStream in = context.getAssets().open(assetName);
+             FileOutputStream out = new FileOutputStream(target, append)) {
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+        }
     }
 
     public static void showBootstrapErrorDialog(Activity activity, Runnable whenDone, String message) {

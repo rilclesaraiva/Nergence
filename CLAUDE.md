@@ -42,9 +42,16 @@ se configura sozinho na primeira abertura ("plug and play").
 - O app é o Termux: `app` (atividade, serviços), `termux-shared` (base comum),
   `terminal-emulator` e `terminal-view`. O bootstrap oficial do Termux é baixado
   no build por `downloadBootstraps` (com checksum) e vem dentro do APK.
-- Plano do Nergence: na primeira abertura, uma tela de progresso instala o PRoot
-  Debian (rootfs baixado) e o configura sozinha; X11 e áudio (PulseAudio do Termux
-  para o aparelho) integrados. Nada disso existe ainda.
+- Primeira abertura (feito, ainda sem vistoria): `TermuxInstaller` grava
+  `$PREFIX/bin/nergence-setup` e um bloco no `~/.bashrc` (assets em
+  `app/src/main/assets/`). O script instala `proot-distro` e `pulseaudio`, instala
+  `debian:stable-slim` (rootfs vem do Docker Hub, via proot-distro 5, em Python) e
+  configura o Debian. Marca de conclusão: `~/.nergence/setup-done`. Depois, toda sessão
+  abre o Debian (`proot-distro login debian --shared-tmp`); `~/.nergence/no-autologin`
+  desliga. O progresso aparece no próprio terminal, não numa tela separada.
+- Áudio (feito, sem vistoria): o `.bashrc` sobe o PulseAudio do Termux com TCP só em
+  127.0.0.1; o proot-distro já exporta `PULSE_SERVER=127.0.0.1` para o Debian.
+- X11: ainda não existe.
 
 ## Regras de estrutura
 - Feature não importa outra feature; o compartilhado sobe para core/data (vale para o
@@ -59,8 +66,8 @@ se configura sozinho na primeira abertura ("plug and play").
 
 ## Limites do produto (não mudam)
 - Sem analytics, anúncios ou SDK de rastreamento. A rede só serve ao bootstrap e aos
-  pacotes do Termux, ao download do rootfs Debian e à consulta de atualização no
-  GitHub. Qualquer outra coisa só com o mantenedor.
+  pacotes do Termux, ao download do rootfs Debian (Docker Hub, via proot-distro) e à
+  consulta de atualização no GitHub. Qualquer outra coisa só com o mantenedor.
 
 ## Fluxo de trabalho
 - Todo pedido vira tarefa na lista de tarefas da sessão (a ferramenta de tarefas,
@@ -165,9 +172,10 @@ se configura sozinho na primeira abertura ("plug and play").
 ## Contexto atual
 - Foco: build 1 (v0.1.0-build1, CI verde, assinado, R8) vistoriado em aparelho real em
   28/11/2026: abre, o bootstrap instala e a segunda etapa termina sem erro.
-- Próximas fases, em ordem: (1) tela Sobre e aviso de atualização (seção 9);
-  (2) integrar o Termux:X11; (3) tela de instalação do PRoot Debian na primeira
-  abertura, com progresso; (4) áudio do PRoot para o aparelho.
+- **Tela Sobre e aviso de atualização: PAUSADOS por ordem do mantenedor (28/11/2026)
+  até segunda ordem.** Não implementar nem propor.
+- Fases: (3) instalador do Debian e (4) áudio escritos, aguardam vistoria em aparelho;
+  (2) integrar o Termux:X11 é a próxima.
 - Problemas conhecidos: branding "Termux" restante em `termux-shared` (constantes) e em
   outros idiomas. Instalações já feitas com o build 1 ainda mostram a mensagem de
   boas-vindas do Termux (o `.hushlogin` só é criado em instalação nova do bootstrap).
