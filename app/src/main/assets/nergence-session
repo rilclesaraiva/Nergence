@@ -1,0 +1,17 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Runs at the start of every interactive Termux session (hooked in ~/.bashrc):
+# finishes or updates the setup, starts the audio server and opens Debian.
+# When Debian exits, you are back in plain Termux.
+
+PREFIX="${PREFIX:-/data/data/com.termux/files/usr}"
+
+nergence-setup   # does nothing when the setup is up to date
+
+[ -f "$HOME/.nergence/no-autologin" ] && exit 0
+[ -d "$PREFIX/var/lib/proot-distro/containers/debian/rootfs" ] || exit 0
+
+# Audio server for Debian (PulseAudio on the device, local connections only).
+pulseaudio --check 2>/dev/null || pulseaudio --start --exit-idle-time=-1 \
+    --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" 2>/dev/null
+
+proot-distro login debian --shared-tmp --env LANG=en_US.UTF-8

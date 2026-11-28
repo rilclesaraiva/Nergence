@@ -42,13 +42,21 @@ se configura sozinho na primeira abertura ("plug and play").
 - O app é o Termux: `app` (atividade, serviços), `termux-shared` (base comum),
   `terminal-emulator` e `terminal-view`. O bootstrap oficial do Termux é baixado
   no build por `downloadBootstraps` (com checksum) e vem dentro do APK.
-- Primeira abertura (feito, vistoriado em 28/11/2026): `TermuxInstaller` grava
-  `$PREFIX/bin/nergence-setup` e um bloco no `~/.bashrc` (assets em
-  `app/src/main/assets/`). O script instala `proot-distro` e `pulseaudio`, instala
-  `debian:stable-slim` (rootfs vem do Docker Hub, via proot-distro 5, em Python) e
-  configura o Debian (locale en_US.UTF-8, alsa-utils, openssh-client, fastfetch, tmux, zip, unzip, iproute2, dnsutils, python3). Marca de conclusão: `~/.nergence/setup-done`. Depois, toda sessão
+- Primeira abertura e atualizações (setup versionado; a base foi vistoriada em
+  28/11/2026, a versão com atualização por cima ainda não): a cada abertura do app,
+  `TermuxInstaller.installNergenceSetup` regrava `$PREFIX/bin/nergence-setup` e
+  `nergence-session` e o bloco do `~/.bashrc` (assets em `app/src/main/assets/`),
+  então um APK instalado por cima recebe os scripts novos. O `nergence-setup` tem
+  `SETUP_VERSION` (histórico no próprio arquivo) e lê `~/.nergence/setup-version`
+  (instalações antigas com `setup-done` contam como versão 1): na primeira vez instala
+  `proot-distro` e `pulseaudio`, instala `debian:stable-slim` (rootfs do Docker Hub,
+  via proot-distro 5, em Python); sempre que a versão está atrás, roda a configuração do
+  Debian (locale en_US.UTF-8, alsa-utils, openssh-client, fastfetch, tmux, zip, unzip,
+  iproute2, dnsutils, python3). Mudou algo no Debian: subir `SETUP_VERSION` e anotar o
+  histórico. O `nergence-session` roda a cada sessão: chama o setup, sobe o PulseAudio e
   abre o Debian (`proot-distro login debian --shared-tmp`); `~/.nergence/no-autologin`
-  desliga. O progresso aparece no próprio terminal, não numa tela separada.
+  desliga. Atualização tenta uma vez só (offline não trava a sessão). O progresso
+  aparece no próprio terminal, não numa tela separada.
 - Áudio (feito, vistoriado em 28/11/2026): o `.bashrc` sobe o PulseAudio do Termux com TCP só em
   127.0.0.1; o proot-distro já exporta `PULSE_SERVER=127.0.0.1` para o Debian.
 - X11: ainda não existe.

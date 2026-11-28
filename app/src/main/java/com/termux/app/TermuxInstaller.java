@@ -107,6 +107,7 @@ final class TermuxInstaller {
             if (TermuxFileUtils.isTermuxPrefixDirectoryEmpty()) {
                 Logger.logInfo(LOG_TAG, "The termux prefix directory \"" + TERMUX_PREFIX_DIR_PATH + "\" exists but is empty or only contains specific unimportant files.");
             } else {
+                installNergenceSetup(activity);
                 whenDone.run();
                 return;
             }
@@ -251,42 +252,64 @@ final class TermuxInstaller {
         }.start();
     }
 
+    private static final String NERGENCE_BLOCK_START = "# >>> nergence >>>";
+    private static final String NERGENCE_BLOCK_END = "# <<< nergence <<<";
+
     /**
-     * Nergence: installs the first-launch setup script into $PREFIX/bin and hooks it into
-     * ~/.bashrc, so the first session installs and configures Debian in PRoot.
+     * Nergence: refreshes the setup scripts in $PREFIX/bin and the hook in ~/.bashrc.
+     * Runs on every app start, so an APK installed over an older one gets the new scripts
+     * (the scripts decide by themselves what still has to be installed).
      * Failures are only logged: the terminal still works without the setup.
      */
-    private static void installNergenceSetup(Context context) {
+    static void installNergenceSetup(Context context) {
         try {
-            File script = new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, "nergence-setup");
-            writeAsset(context, "nergence-setup", script, false);
-            Os.chmod(script.getAbsolutePath(), 0700);
-
-            File bashrc = new File(TermuxConstants.TERMUX_HOME_DIR, ".bashrc");
-            if (!bashrc.exists() || !fileContains(bashrc, "# >>> nergence >>>")) {
-                writeAsset(context, "nergence-bashrc", bashrc, true);
+            for (String name : new String[]{"nergence-setup", "nergence-session"}) {
+                File script = new File(TermuxConstants.TERMUX_BIN_PREFIX_DIR_PATH, name);
+                writeBytes(script, readAsset(context, name).getBytes("UTF-8"));
+                Os.chmod(script.getAbsolutePath(), 0700);
             }
+
+            TermuxConstants.TERMUX_HOME_DIR.mkdirs();
+            File bashrc = new File(TermuxConstants.TERMUX_HOME_DIR, ".bashrc");
+            String block = readAsset(context, "nergence-bashrc").trim();
+            String current = bashrc.exists() ? new String(readBytes(bashrc), "UTF-8") : "";
+            int start = current.indexOf(NERGENCE_BLOCK_START);
+            int end = current.indexOf(NERGENCE_BLOCK_END);
+            String updated;
+            if (start >= 0 && end > start) {
+                updated = current.substring(0, start) + block + current.substring(end + NERGENCE_BLOCK_END.length());
+            } else {
+                updated = current + (current.isEmpty() || current.endsWith("\n") ? "" : "\n") + block + "\n";
+            }
+            if (!updated.equals(current)) writeBytes(bashrc, updated.getBytes("UTF-8"));
         } catch (Exception e) {
             Logger.logStackTraceWithMessage(LOG_TAG, "Failed to install the Nergence setup", e);
         }
     }
 
-    private static boolean fileContains(File file, String text) throws Exception {
+    private static String readAsset(Context context, String assetName) throws Exception {
+        try (java.io.InputStream in = context.getAssets().open(assetName);
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+            return out.toString("UTF-8");
+        }
+    }
+
+    private static byte[] readBytes(File file) throws Exception {
         try (java.io.FileInputStream in = new java.io.FileInputStream(file);
              java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
             byte[] buffer = new byte[4096];
             int read;
             while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
-            return out.toString("UTF-8").contains(text);
+            return out.toByteArray();
         }
     }
 
-    private static void writeAsset(Context context, String assetName, File target, boolean append) throws Exception {
-        try (java.io.InputStream in = context.getAssets().open(assetName);
-             FileOutputStream out = new FileOutputStream(target, append)) {
-            byte[] buffer = new byte[4096];
-            int read;
-            while ((read = in.read(buffer)) > 0) out.write(buffer, 0, read);
+    private static void writeBytes(File target, byte[] data) throws Exception {
+        try (FileOutputStream out = new FileOutputStream(target, false)) {
+            out.write(data);
         }
     }
 

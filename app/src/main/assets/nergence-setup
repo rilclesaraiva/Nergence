@@ -1,45 +1,66 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Nergence first-launch setup: installs a Debian in PRoot and configures it.
-# Safe to run again: every step checks what is already done.
-# Started automatically from ~/.bashrc until ~/.nergence/setup-done exists.
+# Nergence setup: installs a Debian in PRoot and configures it.
+# Versioned and safe to run again: it does nothing when ~/.nergence/setup-version
+# is already at SETUP_VERSION, and otherwise runs only what is missing. The app
+# refreshes this file on every launch, so APKs installed over older ones catch up.
+#
+# History: 1 = Debian + base tools; 2 = en_US locale and more tools.
+SETUP_VERSION=2
 
 STATE="$HOME/.nergence"
 mkdir -p "$STATE"
 
+applied=0
+if [ -f "$STATE/setup-version" ]; then
+    applied=$(cat "$STATE/setup-version" 2>/dev/null)
+elif [ -f "$STATE/setup-done" ]; then
+    applied=1   # installed by the first Nergence builds, before versions existed
+fi
+case "$applied" in ''|*[!0-9]*) applied=0 ;; esac
+
+[ "$applied" -ge "$SETUP_VERSION" ] && exit 0
+
 say()  { printf '\n\033[1;36m[Nergence]\033[0m %s\n' "$*"; }
 fail() { printf '\n\033[1;31m[Nergence]\033[0m %s\n' "$*"; \
-         printf 'Open a new session to try again.\n'; exit 1; }
+         printf 'It will try again in the next session.\n'; exit 1; }
 
-# Runs a command up to 3 times (network hiccups, registry rate limits).
+# First setup retries on network hiccups and registry rate limits. Updates try
+# once, so a session opened offline is not held up.
+ATTEMPTS=3
+[ "$applied" -gt 0 ] && ATTEMPTS=1
 retry() {
     local n=1
     until "$@"; do
-        [ "$n" -ge 3 ] && return 1
+        [ "$n" -ge "$ATTEMPTS" ] && return 1
         n=$((n + 1))
-        say "Failed. Trying again in 10 seconds (attempt $n of 3)..."
+        say "Failed. Trying again in 10 seconds (attempt $n of $ATTEMPTS)..."
         sleep 10
     done
 }
 
-say "Setting up your environment. This happens only on the first launch."
-say "It needs internet and can take several minutes. Please keep the app open."
+if [ "$applied" -eq 0 ]; then
+    say "Setting up your environment. This happens only on the first launch."
+    say "It needs internet and can take several minutes. Please keep the app open."
 
-say "1/4 Updating Termux packages"
-retry pkg update -y || fail "Could not update the package lists. Check your internet."
-retry pkg upgrade -y || fail "Could not upgrade packages."
+    say "1/4 Updating Termux packages"
+    retry pkg update -y || fail "Could not update the package lists. Check your internet."
+    retry pkg upgrade -y || fail "Could not upgrade packages."
 
-say "2/4 Installing proot-distro and the audio server"
-retry pkg install -y proot-distro pulseaudio || fail "Could not install proot-distro."
+    say "2/4 Installing proot-distro and the audio server"
+    retry pkg install -y proot-distro pulseaudio || fail "Could not install proot-distro."
 
-say "3/4 Installing Debian"
-if proot-distro list --quiet 2>/dev/null | grep -qx debian; then
-    say "Debian is already installed."
+    say "3/4 Installing Debian"
+    if proot-distro list --quiet 2>/dev/null | grep -qx debian; then
+        say "Debian is already installed."
+    else
+        retry proot-distro install --name debian debian:stable-slim \
+            || fail "Could not install Debian."
+    fi
+    say "4/4 Configuring Debian"
 else
-    retry proot-distro install --name debian debian:stable-slim \
-        || fail "Could not install Debian."
+    say "Updating your Debian setup (version $applied to $SETUP_VERSION)"
 fi
 
-say "4/4 Configuring Debian"
 retry proot-distro login debian -- /bin/bash -c '
     export DEBIAN_FRONTEND=noninteractive
     apt-get update &&
@@ -51,7 +72,7 @@ retry proot-distro login debian -- /bin/bash -c '
     locale-gen
 ' || fail "Could not configure Debian."
 
-touch "$STATE/setup-done"
+echo "$SETUP_VERSION" > "$STATE/setup-version"
 say "Done! New sessions open Debian directly."
 say "Audio: play a file inside Debian with 'paplay file.wav'."
 say "To open plain Termux instead: touch ~/.nergence/no-autologin"

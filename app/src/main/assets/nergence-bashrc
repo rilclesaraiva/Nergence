@@ -1,12 +1,6 @@
 # >>> nergence >>>
-# Added by Nergence on first launch. Delete this block to turn it off.
-if [ -t 1 ] && command -v nergence-setup >/dev/null 2>&1; then
-    [ -f "$HOME/.nergence/setup-done" ] || nergence-setup
-    if [ -f "$HOME/.nergence/setup-done" ] && [ ! -f "$HOME/.nergence/no-autologin" ]; then
-        # Audio server for Debian (PulseAudio on the device, local connections only).
-        pulseaudio --check 2>/dev/null || pulseaudio --start --exit-idle-time=-1 \
-            --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" 2>/dev/null
-        proot-distro login debian --shared-tmp --env LANG=en_US.UTF-8
-    fi
+# Added by Nergence. Delete this block to turn it off.
+if [ -t 1 ] && command -v nergence-session >/dev/null 2>&1; then
+    nergence-session
 fi
 # <<< nergence <<<
